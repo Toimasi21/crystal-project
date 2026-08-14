@@ -11,7 +11,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'crystal_crest_jwt_secret_key_2026'
 const CASHIER_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
+  sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
   maxAge: 8 * 60 * 60 * 1000 // 8 hours shift session
 };
 

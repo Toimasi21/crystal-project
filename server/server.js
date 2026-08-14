@@ -194,6 +194,11 @@ if (require.main === module) {
       console.warn("⚠️  Payments are running in SIMULATION mode — M-Pesa is not connected to a real provider. Do not use in production until real Daraja credentials are integrated.");
     }
 
+    // Loud warning if production runtime is pointed at Safaricom sandbox
+    if (process.env.NODE_ENV === 'production' && (process.env.MPESA_ENV || '').toLowerCase() === 'sandbox') {
+      console.warn("\n🚨 [CRITICAL CONFIGURATION WARNING]: NODE_ENV is set to 'production' but MPESA_ENV is set to 'sandbox'. Real customer payments will NOT be processed! Update MPESA_ENV=production in your .env before accepting live orders.\n");
+    }
+
     await initDatabaseSchema();
   });
 }

@@ -8,7 +8,7 @@ const productsStore = require('../store/productsStore');
 const cashiersStore = require('../store/cashiersStore');
 const { requireCashier } = require('../middleware/permissions');
 
-// Setup Multer Storage for cashier product images
+// Setup Multer Storage for cashier product images with file size and type validation
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, path.join(__dirname, '../../public/images/products'));
@@ -19,7 +19,21 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage });
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max file size
+  fileFilter: function (req, file, cb) {
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+    const allowedExts = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
+    const ext = path.extname(file.originalname).toLowerCase();
+
+    if (allowedMimes.includes(file.mimetype) && allowedExts.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid image file type. Only JPEG, PNG, WEBP, GIF, and AVIF images are permitted.'));
+    }
+  }
+});
 
 // All cashier endpoints require Cashier Authentication
 router.use(requireCashier);
